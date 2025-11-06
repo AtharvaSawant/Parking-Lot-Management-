@@ -14,17 +14,16 @@ typedef struct Vehicle {
 
 // ---------- Global Parking System ----------
 int capacity;
-int *freeSlots;             // 1 = free, 0 = occupied
-char **slots;               // slot[i] stores regNo
+int *freeSlots;
+char **slots;
 Vehicle waitingQueue[MAX_VEHICLES];
-int front = 0, rear = 0;    // waiting queue pointers
+int front = 0, rear = 0;
 Vehicle tempStack[MAX_VEHICLES];
-int top = -1;               // stack pointer
-Vehicle vehicles[MAX_VEHICLES]; // tracking all vehicles
+int top = -1;
+Vehicle vehicles[MAX_VEHICLES];
 int vehicleCount = 0;
 
 // ---------- Helper Functions ----------
-
 int isSlotFree() {
     for (int i = 1; i <= capacity; i++)
         if (freeSlots[i]) return 1;
@@ -84,7 +83,6 @@ int pop(Vehicle *v) {
 }
 
 // ---------- Core Operations ----------
-
 void enterVehicle(char *regNo, char *owner) {
     if (findVehicle(regNo)) {
         printf("[WARN] Vehicle already exists: %s\n", regNo);
@@ -117,7 +115,7 @@ void exitVehicle(char *regNo) {
         return;
     }
 
-    if (v->slotId == -1) { // waiting queue removal
+    if (v->slotId == -1) {
         int found = 0;
         int n = (rear - front + MAX_VEHICLES) % MAX_VEHICLES;
         Vehicle tempArr[n];
@@ -139,7 +137,6 @@ void exitVehicle(char *regNo) {
     int leavingSlot = v->slotId;
     printf("[EXIT] Vehicle leaving: %s from slot %d\n", regNo, leavingSlot);
 
-    // Move blocking cars (after leavingSlot)
     for (int i = capacity; i > leavingSlot; i--) {
         if (slots[i] != NULL) {
             Vehicle *mv = findVehicle(slots[i]);
@@ -152,14 +149,12 @@ void exitVehicle(char *regNo) {
         }
     }
 
-    // Free the slot of leaving car
     free(slots[leavingSlot]);
     slots[leavingSlot] = NULL;
     freeSlots[leavingSlot] = 1;
     removeVehicleRecord(regNo);
     printf("  [FREED] Slot %d\n", leavingSlot);
 
-    // Move back cars
     Vehicle back;
     while (pop(&back)) {
         int orig = back.slotId;
@@ -175,7 +170,6 @@ void exitVehicle(char *regNo) {
         printf("  [MOVE-BACK] %s -> Slot %d\n", back.regNo, freeSlot);
     }
 
-    // Assign waiting queue cars
     while (isSlotFree()) {
         Vehicle next;
         if (!dequeue(&next)) break;
@@ -224,7 +218,6 @@ void displayStatus() {
 }
 
 // ---------- Main Program ----------
-
 int main() {
     printf("Enter parking capacity (positive integer): ");
     scanf("%d", &capacity);
@@ -243,7 +236,7 @@ int main() {
         printf("\nMenu: 1-Enter 2-Exit 3-Find 4-Status 5-Quit\nChoice: ");
         int ch;
         scanf("%d", &ch);
-        getchar(); // clear newline
+        getchar();
 
         if (ch == 1) {
             char reg[REG_LEN], owner[NAME_LEN];
@@ -272,7 +265,6 @@ int main() {
         }
     }
 
-    // Free memory
     for (int i = 1; i <= capacity; i++)
         if (slots[i]) free(slots[i]);
     free(freeSlots);
